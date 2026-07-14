@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Garment IO — Partner Portal</title>
+  <style>
+    :root {
+      --primary: #10142b; --primary-light: #1a2040; --primary-dark: #080a18;
+      --gold: #dbb23b; --gold-light: #f5e9c0; --gold-dark: #b8911f;
+      --teal: #0F6E56; --teal-light: #E1F5EE;
+      --coral: #993C1D; --coral-light: #FAECE7;
+      --blue: #185FA5; --blue-light: #E6F1FB;
+      --green: #27500A; --green-light: #EAF3DE;
+      --gray-100: #f4f4f8; --gray-200: #e8e8f0; --gray-300: #c8c8d8;
+      --gray-500: #888898; --gray-700: #444454; --gray-900: #1a1a2e;
+      --white: #ffffff; --text: #10142b; --text-muted: #6b6b8a;
+      --border: rgba(16,20,43,0.12); --radius: 10px; --radius-sm: 6px;
+      --purple: #10142b; --purple-light: #e8e9f5; --purple-dark: #080a18;
+      --amber: #b8911f; --amber-light: #f5e9c0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif; background: var(--gray-100); color: var(--text); min-height: 100vh; }
+
+    /* LOGIN SCREEN */
+    .login-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--primary); padding: 20px; }
+    .login-card { background: var(--white); border-radius: 20px; border: none; padding: 44px 40px; width: 100%; max-width: 420px; box-shadow: 0 24px 60px rgba(16,20,43,0.4); }
+    .login-logos { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 32px; }
+    .login-logo-gio { background: var(--primary); border-radius: 10px; width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 700; color: var(--gold); letter-spacing: .5px; }
+    .login-logo-divider { width: 1px; height: 36px; background: var(--gray-300); }
+    .login-logo-sokkar { background: var(--gold); border-radius: 10px; width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 700; color: var(--primary); text-align: center; line-height: 1.2; }
+    .login-title { font-size: 24px; font-weight: 600; color: var(--text); margin-bottom: 4px; text-align: center; }
+    .login-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 32px; text-align: center; }
+    .field-label { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 6px; display: block; }
+    .field-input { width: 100%; padding: 11px 14px; border: 1.5px solid var(--gray-300); border-radius: var(--radius-sm); font-size: 14px; color: var(--text); background: var(--white); outline: none; margin-bottom: 16px; transition: border-color .15s; }
+    .field-input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(219,178,59,0.15); }
+    .login-btn { width: 100%; padding: 13px; background: var(--primary); color: var(--gold); border: none; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; cursor: pointer; transition: background .15s; letter-spacing: .3px; }
+    .login-btn:hover { background: var(--primary-light); }
+    .login-error { background: var(--coral-light); color: var(--coral); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 13px; margin-top: 12px; display: none; }
+
+    /* APP SHELL */
+    .app { display: none; flex-direction: column; min-height: 100vh; }
+    .app.visible { display: flex; }
+    .topbar { background: var(--primary); border-bottom: none; padding: 0 24px; display: flex; align-items: center; gap: 16px; height: 56px; position: sticky; top: 0; z-index: 100; }
+    .topbar-logo { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500; color: var(--white); text-decoration: none; }
+    .topbar-logo-mark { width: 28px; height: 28px; background: var(--blue); border-radius: 6px; display: flex; align-items: center; justify-content: center; color: var(--gold); font-weight: 700; font-size: 11px; flex-shrink: 0; }
+    .topbar-logo span { color: var(--gold); }
+    .nav { display: flex; gap: 2px; margin-left: 20px; }
+    .nav-btn { font-size: 13px; padding: 7px 14px; border-radius: 20px; border: none; background: transparent; color: rgba(255,255,255,0.6); cursor: pointer; transition: all .15s; font-weight: 400; }
+    .nav-btn:hover { background: rgba(255,255,255,0.1); color: var(--white); }
+    .nav-btn.active { background: var(--gold); color: var(--primary); font-weight: 600; }
+    .topbar-user { margin-left: auto; display: flex; align-items: center; gap: 10px; font-size: 13px; color: rgba(255,255,255,0.7); }
+    .user-avatar { width: 30px; height: 30px; border-radius: 50%; background: var(--gold); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+    .logout-btn { font-size: 12px; padding: 4px 10px; border: 1px solid rgba(255,255,255,0.3); border-radius: 20px; background: transparent; color: rgba(255,255,255,0.6); cursor: pointer; }
+    .logout-btn:hover { background: rgba(255,255,255,0.1); color: var(--white); }
+
+    .page { display: none; padding: 24px; max-width: 1100px; margin: 0 auto; width: 100%; }
+    .page.active { display: block; }
+
+    /* KPI CARDS */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+    .kpi { background: var(--white); border-radius: var(--radius); border: 1px solid var(--border); padding: 18px 20px; }
+    .kpi-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 6px; }
+    .kpi-value { font-size: 28px; font-weight: 500; color: var(--text); line-height: 1; margin-bottom: 4px; }
+    .kpi-sub { font-size: 12px; color: var(--text-muted); }
+    .kpi-sub.up { color: var(--teal); }
+    .kpi-sub.warn { color: var(--amber); }
+
+    /* TWO COL */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+
+    /* CARDS */
+    .card { background: var(--white); border-radius: var(--radius); border: 1px solid var(--border); overflow: hidden; }
+    .card-head { padding: 14px 18px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .card-title { font-size: 13px; font-weight: 500; color: var(--text); }
+    .card-sub { font-size: 11px; color: var(--text-muted); }
+    .card-body { padding: 16px 18px; }
+
+    /* DEAL ROWS */
+    .deal-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: start; padding: 12px 18px; border-bottom: 1px solid var(--border); }
+    .deal-row:last-child { border-bottom: none; }
+    .deal-row.needs-action { background: var(--amber-light); }
+    .deal-name { font-size: 13px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+    .deal-contact { font-size: 11px; color: var(--text-muted); }
+    .deal-next { font-size: 11px; color: var(--text-muted); margin-top: 3px; }
+    .deal-next.action { color: var(--amber); font-weight: 500; }
+    .deal-meta { text-align: right; }
+    .deal-date { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+    /* STAGE PILLS */
+    .pill { font-size: 11px; padding: 3px 9px; border-radius: 20px; font-weight: 500; white-space: nowrap; display: inline-block; }
+    .pill-qualified { background: var(--purple-light); color: var(--purple-dark); }
+    .pill-demo { background: var(--blue-light); color: var(--blue); }
+    .pill-proposal { background: var(--green-light); color: var(--green); }
+    .pill-negotiation { background: var(--gray-200); color: var(--gray-700); }
+    .pill-won { background: var(--teal-light); color: var(--teal); }
+    .pill-lost { background: var(--coral-light); color: var(--coral); }
+    .pill-new { background: var(--gray-200); color: var(--text-muted); }
+    .pill-warm { background: var(--amber-light); color: var(--amber); }
+    .pill-returned { background: var(--gray-200); color: var(--gray-500); }
+
+    /* FUNNEL */
+    .funnel-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .funnel-label { font-size: 12px; color: var(--text-muted); width: 100px; flex-shrink: 0; text-align: right; }
+    .funnel-bar-bg { flex: 1; height: 22px; background: var(--gray-200); border-radius: 4px; overflow: hidden; }
+    .funnel-bar { height: 100%; border-radius: 4px; display: flex; align-items: center; padding-left: 8px; font-size: 11px; color: #fff; font-weight: 500; transition: width .4s; }
+    .funnel-count { font-size: 12px; color: var(--text-muted); width: 20px; text-align: right; }
+
+    /* PIPELINE TABLE */
+    .pipeline-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .pipeline-table th { background: var(--gray-100); padding: 10px 14px; text-align: left; font-size: 11px; font-weight: 500; color: var(--text-muted); border-bottom: 1px solid var(--border); text-transform: uppercase; letter-spacing: .04em; }
+    .pipeline-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .pipeline-table tr:last-child td { border-bottom: none; }
+    .pipeline-table tr:hover td { background: var(--gray-100); }
+    .pipeline-table tr.needs-action td { background: var(--amber-light); }
+    .pipeline-table tr.needs-action:hover td { background: #f0e0c0; }
+    .factory-name { font-weight: 500; color: var(--text); }
+    .factory-city { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .contact-name { font-weight: 500; }
+    .contact-role { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+    .next-action-text { font-size: 12px; color: var(--text-muted); }
+    .next-action-text.sokkar { color: var(--amber); font-weight: 500; }
+    .relative-time { font-size: 11px; color: var(--text-muted); }
+
+    /* FILTER TABS */
+    .filter-tabs { display: flex; gap: 6px; flex-wrap: wrap; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+    .filter-tab { font-size: 12px; padding: 5px 12px; border-radius: 20px; border: 1px solid var(--border); background: transparent; color: var(--text-muted); cursor: pointer; transition: all .15s; }
+    .filter-tab:hover { background: var(--gray-100); }
+    .filter-tab.active { background: var(--primary); border-color: var(--primary); color: var(--gold); font-weight: 500; }
+
+    /* INFO BANNER */
+    .info-banner { background: var(--blue-light); border: 1px solid #B5D4F4; border-radius: var(--radius); padding: 12px 16px; font-size: 12px; color: var(--blue); line-height: 1.6; margin-bottom: 16px; }
+
+    /* SUBMIT FORM */
+    .form-card { background: var(--white); border-radius: var(--radius); border: 1px solid var(--border); overflow: hidden; }
+    .form-section-head { padding: 10px 20px; border-bottom: 1px solid var(--border); border-top: 1px solid var(--border); }
+    .form-section-head:first-of-type { border-top: none; }
+    .section-en { font-size: 11px; font-weight: 500; text-transform: uppercase; letter-spacing: .05em; color: var(--text-muted); }
+    .section-ar { font-size: 11px; font-weight: 500; color: var(--text-muted); direction: rtl; float: right; }
+    .form-body { padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-group { display: flex; flex-direction: column; gap: 5px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-label { font-size: 12px; font-weight: 500; color: var(--text); }
+    .form-label-ar { font-size: 12px; font-weight: 500; color: var(--text); direction: rtl; float: right; }
+    .req { color: var(--coral); }
+    .form-input { padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; color: var(--text); outline: none; width: 100%; transition: border-color .15s; }
+    .form-input:focus { border-color: var(--purple); box-shadow: 0 0 0 3px var(--purple-light); }
+    .form-input.error { border-color: var(--coral); }
+    .form-select { padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; color: var(--text); outline: none; width: 100%; background: var(--white); cursor: pointer; }
+    .form-textarea { padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 13px; color: var(--text); outline: none; width: 100%; resize: vertical; min-height: 72px; }
+    .radio-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+    .radio-opt { display: flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; font-size: 12px; user-select: none; transition: all .12s; }
+    .radio-opt:hover { background: var(--gray-100); }
+    .radio-opt.selected { border-color: var(--purple); background: var(--purple-light); color: var(--purple-dark); }
+    .radio-opt.hot { border-color: var(--coral); color: var(--coral); }
+    .radio-opt.hot.selected { background: var(--coral-light); }
+    .radio-opt.warm { border-color: var(--amber); color: var(--amber); }
+    .radio-opt.warm.selected { background: var(--amber-light); }
+    .radio-opt.cold { border-color: var(--blue); color: var(--blue); }
+    .radio-opt.cold.selected { background: var(--blue-light); }
+    .check-opt { display: flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; font-size: 12px; user-select: none; transition: all .12s; }
+    .check-opt:hover { background: var(--gray-100); }
+    .check-opt.selected { border-color: var(--teal); background: var(--teal-light); color: var(--teal); }
+    .progress-bar { height: 3px; background: var(--gray-300); border-radius: 2px; margin-top: 10px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--purple); border-radius: 2px; transition: width .3s; }
+    .form-footer { padding: 16px 20px; border-top: 1px solid var(--border); background: var(--gray-100); display: flex; justify-content: space-between; align-items: center; }
+    .submit-btn { background: var(--purple); color: #fff; border: none; border-radius: var(--radius-sm); padding: 11px 24px; font-size: 14px; font-weight: 500; cursor: pointer; transition: background .15s; }
+    .submit-btn:hover { background: var(--purple-dark); }
+    .submit-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+    /* BIG SUBMIT BUTTON */
+    .big-submit-btn { width: 100%; padding: 16px; background: var(--purple); color: #fff; border: none; border-radius: var(--radius); font-size: 14px; font-weight: 500; cursor: pointer; margin-top: 16px; transition: background .15s; }
+    .big-submit-btn:hover { background: var(--purple-dark); }
+
+    /* SUCCESS SCREEN */
+    .success-screen { text-align: center; padding: 48px 24px; }
+    .success-icon { width: 56px; height: 56px; background: var(--teal-light); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; }
+    .success-icon::after { content: ''; width: 22px; height: 13px; border-left: 2.5px solid var(--teal); border-bottom: 2.5px solid var(--teal); transform: rotate(-45deg) translateY(-3px); display: block; }
+
+    /* LOADING */
+    .loading { text-align: center; padding: 48px; color: var(--text-muted); font-size: 14px; }
+    .spinner { width: 24px; height: 24px; border: 2px solid var(--gray-300); border-top-color: var(--purple); border-radius: 50%; animation: spin .8s linear infinite; margin: 0 auto 12px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* MOBILE & TABLET */
+    @media (max-width: 900px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 700px) {
+      .kpi-grid { grid-template-columns: 1fr 1fr; }
+      .two-col { grid-template-columns: 1fr; }
+      .form-grid-2 { grid-template-columns: 1fr; }
+      .topbar { padding: 0 12px; height: auto; min-height: 56px; flex-wrap: wrap; gap: 8px; padding-top: 10px; padding-bottom: 10px; }
+      .topbar-logo { font-size: 13px; }
+      .nav { gap: 2px; flex-wrap: wrap; order: 3; width: 100%; padding-bottom: 6px; }
+      .nav-btn { font-size: 12px; padding: 5px 10px; }
+      .topbar-user { font-size: 12px; gap: 6px; }
+      .page { padding: 12px; }
+      .pipeline-table { font-size: 11px; display: block; overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch; }
+      .pipeline-table th, .pipeline-table td { padding: 8px 10px; }
+      .kpi { padding: 14px 16px; }
+      .kpi-value { font-size: 22px; }
+      .card-head { padding: 12px 14px; }
+      .card-body { padding: 12px 14px; }
+      .deal-row { padding: 10px 14px; }
+      .filter-tabs { padding: 10px 14px; gap: 5px; }
+      .filter-tab { font-size: 11px; padding: 4px 10px; }
+      .info-banner { font-size: 11px; padding: 10px 12px; }
+      .big-submit-btn { font-size: 13px; padding: 14px; }
+      .form-body { padding: 14px 16px; }
+      .login-card { padding: 32px 24px; }
+    }
+    @media (max-width: 400px) {
+      .kpi-grid { grid-template-columns: 1fr; }
+      .nav-btn { font-size: 11px; padding: 5px 8px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div class="login-screen" id="login-screen">
+  <div class="login-card">
+    <div class="login-logos">
+      <div class="login-logo-gio" style="width:68px;height:68px;padding:8px">
+        <img src="/logos/gio-icon.png" alt="Garment IO" style="width:100%;height:100%;object-fit:contain;mix-blend-mode:lighten"/>
+      </div>
+      <div class="login-logo-divider"></div>
+      <div class="login-logo-sokkar" style="background:none;width:auto;height:68px;padding:0;border-radius:0">
+        <img src="/logos/sokkar-logo.jpg" alt="Sokkar Mecca" style="height:68px;width:auto;object-fit:contain;border-radius:8px"/>
+      </div>
+    </div>
+    <p class="login-title">Partner Portal</p>
+    <p class="login-sub">Sign in to access your pipeline and submit leads</p>
+    <label class="field-label">Your Name</label>
+    <input type="text" class="field-input" id="login-username" placeholder="e.g. Ahmed Hassan"/>
+    <label class="field-label">Access Password</label>
+    <input type="password" class="field-input" id="login-password" placeholder="Enter portal password"/>
+    <button class="login-btn" onclick="login()">Sign In</button>
+    <div class="login-error" id="login-error">Incorrect password. Please try again.</div>
+  </div>
+</div>
+
+<!-- APP SHELL -->
+<div class="app" id="app">
+  <div class="topbar">
+    <a class="topbar-logo" href="#">
+      <div class="topbar-logo-mark" style="width:36px;height:36px;background:transparent;border-radius:0;padding:0">
+        <img src="/logos/gio-logo-full.png" alt="Garment IO" style="height:34px;width:auto;object-fit:contain;mix-blend-mode:lighten"/>
+      </div>
+      Sokkar Mecca<span>&nbsp;— Partner Portal</span>
+    </a>
+    <nav class="nav">
+      <button class="nav-btn active" onclick="showPage('dashboard', this)">Dashboard</button>
+      <button class="nav-btn" onclick="showPage('pipeline', this)">Pipeline</button>
+      <button class="nav-btn" onclick="openZohoForm()">Submit New Lead</button>
+    </nav>
+    <div class="topbar-user">
+      <span id="user-name-display">Sokkar Mecca</span>
+      <div class="user-avatar" id="user-avatar">SK</div>
+      <button class="logout-btn" onclick="logout()">Sign out</button>
+    </div>
+  </div>
+
+  <!-- DASHBOARD PAGE -->
+  <div class="page active" id="page-dashboard">
+    <div class="loading" id="dashboard-loading">
+      <div class="spinner"></div>
+      Loading your pipeline data...
+    </div>
+    <div id="dashboard-content" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px">
+        <div>
+          <p style="font-size:18px;font-weight:500;color:var(--text);margin:0">Pipeline Overview</p>
+          <p style="font-size:12px;color:var(--text-muted);margin:3px 0 0" id="period-label">Live data from Zoho CRM</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:11px;color:var(--text-muted)" id="last-refresh-label"></span>
+          <button onclick="loadDashboard()" style="font-size:12px;padding:5px 12px;border:1px solid var(--border);border-radius:20px;background:transparent;color:var(--text-muted);cursor:pointer">↻ Refresh</button>
+        </div>
+      </div>
+      <div class="kpi-grid" id="kpi-grid"></div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Recent Deals</span>
+            <span class="card-sub" style="cursor:pointer;color:var(--primary)" onclick="showPage('pipeline', document.querySelectorAll('.nav-btn')[1])">View all →</span>
+          </div>
+          <div id="recent-deals-list"></div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <span class="card-title">Recent Leads</span>
+            <span class="card-sub" style="cursor:pointer;color:var(--primary)" onclick="showPage('pipeline', document.querySelectorAll('.nav-btn')[1])">View all →</span>
+          </div>
+          <div id="recent-leads-list"></div>
+        </div>
+      </div>
+      <div class="card" style="margin-bottom:20px">
+        <div class="card-head">
+          <span class="card-title">Your Pipeline Funnel</span>
+          <span class="card-sub" id="funnel-month"></span>
+        </div>
+        <div class="card-body" id="funnel-chart"></div>
+      </div>
+      <button class="big-submit-btn" onclick="openZohoForm()">+ Submit New Lead / تقديم عميل جديد</button>
+    </div>
+  </div>
+
+  <!-- PIPELINE PAGE -->
+  <div class="page" id="page-pipeline">
+    <div class="info-banner">
+      You can see all your submitted leads and deals and their current status. Stages and next actions are updated by GIO. Demos are scheduled or confirmed within 48 hours after lead submission.
+    </div>
+    <div class="card">
+      <div class="card-head" style="flex-wrap:wrap;gap:8px">
+        <span class="card-title">Pipeline & Leads</span>
+        <div style="display:flex;align-items:center;gap:10px;margin-left:auto">
+          <span class="card-sub" id="pipeline-count"></span>
+          <button onclick="loadPipeline()" style="font-size:12px;padding:4px 10px;border:1px solid var(--border);border-radius:20px;background:transparent;color:var(--text-muted);cursor:pointer">↻ Refresh</button>
+        </div>
+      </div>
+      <div class="filter-tabs" id="filter-tabs">
+        <button class="filter-tab active" onclick="filterDeals('all', this)">All</button>
+        <button class="filter-tab" onclick="filterDeals('lead', this)">Lead</button>
+        <button class="filter-tab" onclick="filterDeals('qualified', this)">Qualified</button>
+        <button class="filter-tab" onclick="filterDeals('demo', this)">Demo</button>
+        <button class="filter-tab" onclick="filterDeals('proposal', this)">Proposal</button>
+        <button class="filter-tab" onclick="filterDeals('pilot', this)">Pilot</button>
+        <button class="filter-tab" onclick="filterDeals('won', this)">Won</button>
+        <button class="filter-tab" onclick="filterDeals('action', this)">Needs Your Action</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="pipeline-table">
+          <thead>
+            <tr>
+              <th>Deal / Factory</th>
+              <th>Contact</th>
+              <th>Stage</th>
+              <th>Sub-stage</th>
+              <th>Agent</th>
+              <th>Machines</th>
+              <th>Next Action</th>
+              <th>Last Update</th>
+            </tr>
+          </thead>
+          <tbody id="pipeline-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUBMIT LEAD PAGE -->
+  <div class="page" id="page-submit">
+    <div id="submit-form-wrap">
+      <div class="form-card">
+        <!-- SOKKAR TEAM SECTION -->
+        <div class="form-section-head" style="background:var(--purple-light)">
+          <span class="section-en" style="color:var(--purple-dark)">Sokkar Mecca team — بيانات الوكيل</span>
+          <span class="section-ar" style="color:var(--purple-dark)">القسم التمهيدي</span>
+          <div style="clear:both"></div>
+        </div>
+        <div class="form-body">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Your name <span class="req">*</span></label>
+              <input type="text" class="form-input" id="f-rep-name" placeholder="الاسم الكامل / Full name" oninput="updateProgress()"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Your phone <span class="req">*</span></label>
+              <input type="tel" class="form-input" id="f-rep-phone" placeholder="+20 1XX XXX XXXX" oninput="updateProgress()"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Visit date <span class="req">*</span></label>
+              <input type="date" class="form-input" id="f-visit-date" oninput="updateProgress()"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Your role at Sokkar Mecca</label>
+              <select class="form-select" id="f-rep-role">
+                <option value="">Select / اختر</option>
+                <option>Sales rep / مندوب مبيعات</option>
+                <option>Sales manager / مدير المبيعات</option>
+                <option>Account manager / مدير الحساب</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- CLIENT SECTION -->
+        <div class="form-section-head">
+          <span class="section-en">Client contact — بيانات العميل</span>
+          <span class="section-ar">القسم الأول</span>
+          <div style="clear:both"></div>
+        </div>
+        <div class="form-body">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Factory name <span class="req">*</span></label>
+              <input type="text" class="form-input" id="f-factory" placeholder="e.g. النور للملابس" oninput="updateProgress()"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">City <span class="req">*</span></label>
+              <select class="form-select" id="f-city" onchange="updateProgress()">
+                <option value="">اختر / Select</option>
+                <option>القاهرة / Cairo</option>
+                <option>الإسكندرية / Alexandria</option>
+                <option>الجيزة / Giza</option>
+                <option>العاشر من رمضان / 10th of Ramadan</option>
+                <option>السادس من أكتوبر / 6th of October</option>
+                <option>المنصورة / Mansoura</option>
+                <option>طنطا / Tanta</option>
+                <option>الإسماعيلية / Ismailia</option>
+                <option>بورسعيد / Port Said</option>
+                <option>أخرى / Other</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label class="form-label">Factory location (Google Maps link or address)</label>
+              <input type="text" class="form-input" id="f-location" placeholder="https://maps.google.com/... or شارع النصر، المنطقة الصناعية..."/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Contact name <span class="req">*</span></label>
+              <input type="text" class="form-input" id="f-contact" placeholder="الاسم الكامل / Full name" oninput="updateProgress()"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Role / title <span class="req">*</span></label>
+              <select class="form-select" id="f-role" onchange="updateProgress()">
+                <option value="">اختر / Select</option>
+                <option>مالك / Owner</option>
+                <option>مدير عام / General Manager</option>
+                <option>مدير الإنتاج / Production Manager</option>
+                <option>مدير العمليات / Operations Manager</option>
+                <option>مدير المشتريات / Procurement Manager</option>
+                <option>مشرف / Supervisor</option>
+                <option>أخرى / Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone <span class="req">*</span></label>
+              <input type="tel" class="form-input" id="f-phone" placeholder="+20 1XX XXX XXXX" oninput="updateProgress()"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email</label>
+              <input type="email" class="form-input" id="f-email" placeholder="business@factory.com"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Decision maker? <span class="req">*</span></label>
+            <div class="radio-opts" id="r-dm"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Level of interest in Garment IO? <span class="req">*</span></label>
+            <div class="radio-opts" id="r-interest"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Materials shared with client</label>
+            <div class="radio-opts" id="c-materials"></div>
+          </div>
+        </div>
+
+        <!-- FACTORY SECTION -->
+        <div class="form-section-head" style="background:var(--teal-light)">
+          <span class="section-en" style="color:var(--teal)">Factory details — تفاصيل المصنع</span>
+          <span class="section-ar" style="color:var(--teal)">القسم الثاني</span>
+          <div style="clear:both"></div>
+        </div>
+        <div class="form-body">
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label class="form-label">Production lines</label>
+              <input type="number" class="form-input" id="f-lines" placeholder="e.g. 4" min="1"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Total workstations</label>
+              <input type="number" class="form-input" id="f-workstations" placeholder="e.g. 80" min="1"/>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Main products</label>
+              <select class="form-select" id="f-products">
+                <option value="">اختر / Select</option>
+                <option>يونيفورم / Uniforms</option>
+                <option>تيشرتات / T-shirts</option>
+                <option>بنطلونات / Trousers</option>
+                <option>ملابس داخلية / Underwear</option>
+                <option>ملابس رياضية / Sportswear</option>
+                <option>ملابس أطفال / Children's wear</option>
+                <option>ملابس سيدات / Women's wear</option>
+                <option>ملابس رجالية / Men's wear</option>
+                <option>متعدد / Mixed</option>
+                <option>أخرى / Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Main challenges <span class="req">*</span></label>
+            <div class="radio-opts" id="c-challenges"></div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Current tracking method <span class="req">*</span></label>
+            <select class="form-select" id="f-tracking" onchange="updateProgress()">
+              <option value="">اختر / Select</option>
+              <option>يدوي فقط / Manual only</option>
+              <option>جداول بيانات / Spreadsheets</option>
+              <option>نظام ERP / ERP system</option>
+              <option>برنامج مخصص / Custom software</option>
+              <option>لا يوجد / Nothing at all</option>
+              <option>أخرى / Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Factory infrastructure readiness <span class="req">*</span></label>
+            <div class="radio-opts" id="r-infra"></div>
+          </div>
+        </div>
+
+        <!-- NEXT ACTION SECTION -->
+        <div class="form-section-head" style="background:var(--amber-light)">
+          <span class="section-en" style="color:var(--amber)">Next action & notes — الخطوة التالية</span>
+          <span class="section-ar" style="color:var(--amber)">القسم الثالث</span>
+          <div style="clear:both"></div>
+        </div>
+        <div class="form-body">
+          <div class="form-group">
+            <label class="form-label">Next action agreed <span class="req">*</span></label>
+            <select class="form-select" id="f-next-action" onchange="updateProgress()">
+              <option value="">اختر / Select</option>
+              <option>جدولة عرض توضيحي مع GIO / Schedule demo with GIO</option>
+              <option>إرسال معلومات إضافية / Send additional information</option>
+              <option>إعادة التواصل بعد موافقة الإدارة / Follow up after management approval</option>
+              <option>إرسال عرض سعر / Send a quote</option>
+              <option>لا شيء محدد / Nothing agreed yet</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Prospect availability</label>
+            <input type="text" class="form-input" id="f-availability" placeholder='e.g. "متاح صباحًا فقط" / "Avoid Fridays" — Note: demos arranged 48h+ after submission'/>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Concerns worth mentioning</label>
+            <textarea class="form-textarea" id="f-concerns" placeholder='"ذكروا أنهم يتحدثون مع شركة أخرى" / "Very price sensitive"'></textarea>
+          </div>
+        </div>
+
+        <div class="progress-bar" style="margin:0 20px"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+        <div class="form-footer">
+          <p style="font-size:11px;color:var(--text-muted);max-width:300px;line-height:1.5">Submitting creates a lead in Zoho CRM and immediately notifies the GIO partner manager.</p>
+          <button class="submit-btn" id="submit-btn" onclick="submitLead()">Submit lead / إرسال ←</button>
+        </div>
+      </div>
+    </div>
+    <div class="success-screen" id="submit-success" style="display:none">
+      <div class="success-icon"></div>
+      <p style="font-size:16px;font-weight:500;margin-bottom:8px">Submitted successfully / تم الإرسال بنجاح</p>
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:4px">Lead created in Zoho CRM. GIO partner manager notified — response within 4 business hours.</p>
+      <p style="font-size:13px;color:var(--text-muted);margin-bottom:24px;direction:rtl">تم إنشاء العميل في Zoho CRM. الرد خلال 4 ساعات عمل. مواعيد العروض بعد 48 ساعة على الأقل.</p>
+      <button onclick="resetForm()" style="font-size:13px;padding:9px 20px;border:1px solid var(--border);border-radius:var(--radius-sm);background:transparent;cursor:pointer">Submit another / إرسال عميل آخر</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const ZOHO_FORM_URL = 'https://forms.zohopublic.com/garmentio/form/GIOxSokkarMeccaLeadSubmission/formperma/_hMoGipxdN-TYRC0ppDZYVvY5hmc3ZkHpn_kDSv3KGw';
+let CURRENT_PERIOD = 'all';
+
+function openZohoForm() {
+  window.open(ZOHO_FORM_URL, '_blank');
+}
+
+function setPeriod(period, btn) {
+  CURRENT_PERIOD = period;
+  // Only reset tabs within the period selector — not the pipeline filter tabs
+  if (btn && btn.parentElement) {
+    btn.parentElement.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  
+  const now = new Date();
+  const monthName = now.toLocaleDateString('en-GB', {month:'long'});
+  const year = now.getFullYear();
+  const q = Math.ceil((now.getMonth()+1)/3);
+  
+  // Calculate week dates
+  const weekStart = new Date(now);
+  weekStart.setDate(now.getDate() - now.getDay());
+  const weekEnd = new Date(weekStart);
+  weekEnd.setDate(weekStart.getDate() + 6);
+  const weekLabel = `${weekStart.toLocaleDateString('en-GB',{day:'numeric',month:'short'})} – ${weekEnd.toLocaleDateString('en-GB',{day:'numeric',month:'short'})}`;
+
+  // Calculate quarter dates
+  const qStartMonth = (q - 1) * 3;
+  const qStart = new Date(year, qStartMonth, 1);
+  const qEnd = new Date(year, qStartMonth + 3, 0);
+  const qLabel = `${qStart.toLocaleDateString('en-GB',{day:'numeric',month:'short'})} – ${qEnd.toLocaleDateString('en-GB',{day:'numeric',month:'short'})} ${year}`;
+
+  const labels = {
+    all: 'Showing all time data',
+    week: `This week — ${weekLabel}`,
+    month: `This month — ${monthName} ${year}`,
+    quarter: `Q${q} ${year} — ${qLabel}`
+  };
+  document.getElementById('period-label').textContent = labels[period] || '';
+  renderKPIs(window._dealsData?.summary, window._leadsData?.summary);
+  renderFunnel(window._dealsData?.stageBreakdown || {}, window._dealsData?.deals?.length || 0);
+}
+
+function parseDate(dateStr) {
+  if (!dateStr) return null;
+  const d = new Date(dateStr);
+  return isNaN(d.getTime()) ? null : d;
+}
+
+// Format a Zoho datetime string to Egypt time (UTC+3) in a clean readable format
+function formatDateTime(dateStr) {
+  if (!dateStr) return '—';
+  const d = new Date(dateStr);
+  if (isNaN(d.getTime())) return dateStr; // fallback to raw if unparseable
+  return d.toLocaleString('en-GB', {
+    timeZone: 'Africa/Cairo',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true
+  });
+}
+
+// Format date only (no time)
+function formatDate(dateStr) {
+  if (!dateStr) return '—';
+  const d = new Date(dateStr);
+  if (isNaN(d.getTime())) return dateStr;
+  return d.toLocaleString('en-GB', {
+    timeZone: 'Africa/Cairo',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric'
+  });
+}
+
+function inPeriod(dateStr) {
+  if (CURRENT_PERIOD === 'all') return true;
+  const d = parseDate(dateStr);
+  if (!d) return false;
+  const now = new Date();
+  const nowYear = now.getFullYear();
+  const nowMonth = now.getMonth();
+
+  if (CURRENT_PERIOD === 'week') {
+    const weekStart = new Date(now);
+    weekStart.setDate(now.getDate() - now.getDay());
+    weekStart.setHours(0, 0, 0, 0);
+    return d >= weekStart;
+  }
+  if (CURRENT_PERIOD === 'month') {
+    // Use UTC month to avoid timezone edge cases
+    const dMonth = d.getMonth();
+    const dYear = d.getFullYear();
+    return dMonth === nowMonth && dYear === nowYear;
+  }
+  if (CURRENT_PERIOD === 'quarter') {
+    const nowQ = Math.ceil((nowMonth + 1) / 3);
+    const dQ = Math.ceil((d.getMonth() + 1) / 3);
+    return dQ === nowQ && d.getFullYear() === nowYear;
+  }
+  return true;
+}
+
+const API = window.location.origin;
+let SESSION = null;
+let ALL_DEALS = [];
+let radioState = {};
+let checkState = {};
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', () => {
+  const saved = sessionStorage.getItem('gio_session');
+  if (saved) {
+    try {
+      SESSION = JSON.parse(saved);
+      if (SESSION.expires > Date.now()) {
+        showApp();
+        startAutoRefresh();
+      } else {
+        sessionStorage.removeItem('gio_session');
+      }
+    } catch(e) {
+      sessionStorage.removeItem('gio_session');
+    }
+  }
+  buildFormControls();
+  document.getElementById('f-visit-date').value = new Date().toISOString().split('T')[0];
+});
+
+// ── AUTO REFRESH ──────────────────────────────────────────────────────────────
+let refreshTimer = null;
+
+function startAutoRefresh() {
+  // Refresh every 10 minutes
+  refreshTimer = setInterval(() => {
+    console.log('Auto-refreshing data...');
+    loadDashboard();
+  }, 10 * 60 * 1000);
+}
+
+function stopAutoRefresh() {
+  if (refreshTimer) clearInterval(refreshTimer);
+}
+async function login() {
+  const username = document.getElementById('login-username').value.trim();
+  const password = document.getElementById('login-password').value;
+  const err = document.getElementById('login-error');
+  err.style.display = 'none';
+
+  if (!username || !password) {
+    err.textContent = 'Please enter your name and password.';
+    err.style.display = 'block';
+    return;
+  }
+
+  try {
+    const res = await fetch(`${API}/api/auth`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Login failed');
+
+    SESSION = data;
+    sessionStorage.setItem('gio_session', JSON.stringify(data));
+    showApp();
+    startAutoRefresh();
+  } catch (e) {
+    err.textContent = e.message === 'Invalid credentials'
+      ? 'Incorrect password. / كلمة المرور غير صحيحة.'
+      : 'Connection error. Please try again.';
+    err.style.display = 'block';
+  }
+}
+
+function logout() {
+  SESSION = null;
+  stopAutoRefresh();
+  sessionStorage.removeItem('gio_session');
+  document.getElementById('app').classList.remove('visible');
+  document.getElementById('login-screen').style.display = 'flex';
+}
+
+function showApp() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').classList.add('visible');
+  const name = SESSION.username || 'SOKKAR';
+  document.getElementById('user-name-display').textContent = name;
+  const initials = name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+  document.getElementById('user-avatar').textContent = initials || 'SK';
+  loadDashboard();
+}
+
+document.getElementById('login-password')?.addEventListener('keypress', e => { if (e.key === 'Enter') login(); });
+
+// ── NAVIGATION ────────────────────────────────────────────────────────────────
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (id === 'pipeline') loadPipeline();
+}
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+const authHeader = () => ({ 'Authorization': `Bearer ${SESSION?.token}`, 'Content-Type': 'application/json' });
+
+function getStr(val) {
+  if (!val) return '—';
+  if (typeof val === 'string') return val;
+  if (typeof val === 'object') return val.name || val.Name || Object.values(val)[0] || '—';
+  return String(val);
+}
+
+function relativeTime(dateStr) {
+  if (!dateStr) return '—';
+  const d = new Date(dateStr);
+  const ts = isNaN(d.getTime()) ? new Date(dateStr.replace(/([+-]\d{2}:\d{2})$/, '')) : d;
+  if (isNaN(ts.getTime())) return '—';
+  const diff = Date.now() - ts.getTime();
+  const days = Math.floor(diff / 86400000);
+  if (days === 0) return 'Today';
+  if (days === 1) return 'Yesterday';
+  if (days < 7) return `${days} days ago`;
+  return ts.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+}
+
+// Map CRM stage names to friendly display names
+function stageDisplay(stage) {
+  if (!stage) return 'Unknown';
+  const s = stage.toLowerCase();
+  if (s.includes('lead qualified') || s.includes('qualified lead')) return 'Qualified';
+  if (s.includes('demo')) return 'Demo';
+  if (s.includes('proposal')) return 'Proposal';
+  if (s.includes('pilot')) return 'Pilot';
+  if (s.includes('closed won') || (s.includes('won') && !s.includes('pilot'))) return 'Won';
+  if (s.includes('closed lost') || s.includes('lost')) return 'Lost';
+  if (s.includes('lead')) return 'Lead';
+  return stage;
+}
+
+function stagePill(stage) {
+  const display = stageDisplay(stage);
+  const map = { 'Qualified':'pill-qualified','Demo':'pill-demo','Proposal':'pill-proposal','Pilot':'pill-negotiation','Won':'pill-won','Lost':'pill-lost','Lead':'pill-new' };
+  return `<span class="pill ${map[display]||'pill-new'}">${display}</span>`;
+}
+
+function isSOKKARAction(nextAction) {
+  if (!nextAction) return false;
+  const lower = nextAction.toLowerCase();
+  return lower.includes('your action') || lower.includes('sokkar') || lower.includes('re-engage') || lower.includes('follow up');
+}
+
+// ── DASHBOARD ─────────────────────────────────────────────────────────────────
+async function loadDashboard() {
+  const loadingEl = document.getElementById('dashboard-loading');
+  const contentEl = document.getElementById('dashboard-content');
+  if (loadingEl) loadingEl.style.display = 'block';
+  if (contentEl) contentEl.style.display = 'none';
+
+  try {
+    const [dealsRes, leadsRes] = await Promise.all([
+      fetch(`${API}/api/deals`, { headers: authHeader() }),
+      fetch(`${API}/api/leads`, { headers: authHeader() })
+    ]);
+
+    const dealsData = dealsRes.ok ? await dealsRes.json() : { deals: [], summary: {}, recentDeals: [], stageBreakdown: {} };
+    const leadsData = leadsRes.ok ? await leadsRes.json() : { leads: [], summary: {} };
+
+    ALL_DEALS = dealsData.deals || [];
+    window._dealsData = dealsData;
+    window._leadsData = leadsData;
+
+    if (loadingEl) loadingEl.style.display = 'none';
+    if (contentEl) contentEl.style.display = 'block';
+
+    // Update last refresh time
+    const el = document.getElementById('last-refresh-label');
+    if (el) el.textContent = `Last updated: ${new Date().toLocaleTimeString('en-GB', {hour:'2-digit',minute:'2-digit'})}`;
+
+    renderKPIs(dealsData.summary, leadsData.summary);
+    renderRecentDeals(dealsData.recentDeals || []);
+    renderRecentLeads(window._leadsData?.leads || []);
+    renderFunnel(dealsData.stageBreakdown || {}, ALL_DEALS.length);
+
+  } catch (e) {
+    console.error('Dashboard load error:', e);
+    if (loadingEl) loadingEl.innerHTML = `<p style="color:var(--coral)">Failed to load data. <button onclick="loadDashboard()" style="color:var(--primary);text-decoration:underline;background:none;border:none;cursor:pointer">Try again</button> (${e.message})</p>`;
+  }
+}
+
+function renderKPIs(dealsSummary, leadsSummary) {
+  const allDeals = window._dealsData?.deals || [];
+  const allLeads = window._leadsData?.leads || [];
+  
+  const periodDeals = allDeals.filter(d => inPeriod(d.Modified_Time || d.Created_Time));
+  const periodLeads = allLeads.filter(l => {
+    // Try Created_Time first, then Modified_Time
+    const dateToCheck = l.Created_Time || l.Modified_Time;
+    return inPeriod(dateToCheck);
+  });
+  
+  const openDeals = periodDeals.filter(d => !d.Stage?.includes('Closed') && !d.Stage?.includes('Won'));
+  const stalled = allDeals.filter(d => {
+    const days = (Date.now() - new Date(d.Modified_Time)) / 86400000;
+    return days > 14 && !d.Stage?.includes('Closed') && !d.Stage?.includes('Won');
+  }).length;
+  const closedWon = periodDeals.filter(d => d.Stage?.includes('Won') || d.Stage?.includes('Closed Won'));
+  const demoDeals = periodDeals.filter(d => d.Stage?.toLowerCase().includes('demo'));
+
+  document.getElementById('kpi-grid').innerHTML = `
+    <div class="kpi"><p class="kpi-label">Leads Submitted</p><p class="kpi-value">${periodLeads.length}</p><p class="kpi-sub">Total all time: ${allLeads.length}</p></div>
+    <div class="kpi"><p class="kpi-label">Open Deals</p><p class="kpi-value">${openDeals.length}</p><p class="kpi-sub ${stalled > 0 ? 'warn' : ''}">${stalled > 0 ? `${stalled} stalled · ` : ''}${openDeals.length - stalled} active</p></div>
+    <div class="kpi"><p class="kpi-label">Demo Stage</p><p class="kpi-value">${demoDeals.length}</p><p class="kpi-sub">In selected period</p></div>
+    <div class="kpi"><p class="kpi-label">Closed Won</p><p class="kpi-value">${closedWon.length}</p><p class="kpi-sub">In selected period</p></div>
+  `;
+}
+
+function renderRecentDeals(deals) {
+  document.getElementById('recent-deals-list').innerHTML = deals.length === 0
+    ? '<p style="padding:20px;text-align:center;color:var(--text-muted);font-size:13px">No deals yet — submit your first lead!</p>'
+    : deals.map(d => {
+        const action = isSOKKARAction(d.Next_Action);
+        const dealName = getStr(d.Deal_Name);
+        const contactName = getStr(d.Contact_Name);
+        const agentFirst = d.Agent_First_Name || '';
+        const agentLast = d.Agent_Last_Name || '';
+        const agentName = [agentFirst, agentLast].filter(Boolean).join(' ');
+        const workstations = d.No_of_Machines ? `${d.No_of_Machines} machines` : '';
+        const lastUpdate = relativeTime(d.Last_Activity_Time || d.Modified_Time || d.Created_Time);
+        return `<div class="deal-row ${action ? 'needs-action' : ''}">
+          <div>
+            <p class="deal-name">${dealName}</p>
+            <p class="deal-contact">${contactName}${workstations ? ' · ' + workstations : ''}</p>
+            <p class="deal-next ${action ? 'action' : ''}">${d.Next_Action || '—'}</p>
+            ${agentName ? `<p style="font-size:11px;color:var(--text-muted);margin-top:2px">Agent: ${agentName}</p>` : ''}
+          </div>
+          <div class="deal-meta">
+            ${stagePill(d.Stage)}
+            <p class="deal-date">${lastUpdate}</p>
+          </div>
+        </div>`;
+      }).join('');
+}
+
+function renderRecentLeads(leads) {
+  const recent = [...leads]
+    .sort((a, b) => new Date(b.Created_Time || b.Modified_Time) - new Date(a.Created_Time || a.Modified_Time))
+    .slice(0, 5);
+
+  document.getElementById('recent-leads-list').innerHTML = recent.length === 0
+    ? '<p style="padding:20px;text-align:center;color:var(--text-muted);font-size:13px">No leads submitted yet</p>'
+    : recent.map(l => {
+        const agentName = [l.First_Name_Sec||'', l.Last_Name_Sec||''].filter(Boolean).join(' ');
+        const created = relativeTime(l.Created_Time);
+        const lastActivity = relativeTime(l.Last_Activity_Time || l.Modified_Time || l.Created_Time);
+        const infra = l.Factory_infrastructure_readiness || l.Infrastructure_Readiness__c || '—';
+        const firstContact = l.First_Contact_Date_by_Agent ? formatDate(l.First_Contact_Date_by_Agent) : '—';
+        const slot1 = formatDateTime(l.Demo_Availability_Slot_1);
+        const slot2 = formatDateTime(l.Demo_Availability_Slot_2);
+        const hasSlots = slot1 !== '—' || slot2 !== '—';
+        return `<div class="deal-row">
+          <div style="width:100%">
+            <p class="deal-name">${l.Company || '—'}</p>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;margin-top:4px">
+              <p style="font-size:11px;color:var(--text-muted)">Machines: ${l.Number_of_Machines || '—'}</p>
+              <p style="font-size:11px;color:var(--text-muted)">Products: ${l.Main_Products || '—'}</p>
+              <p style="font-size:11px;color:var(--text-muted)">Infrastructure: ${infra}</p>
+              <p style="font-size:11px;color:var(--text-muted)">First contact: ${firstContact}</p>
+              <p style="font-size:11px;color:var(--text-muted)">Submitted: ${created}</p>
+              <p style="font-size:11px;color:var(--text-muted)">Last update: ${lastActivity}</p>
+            </div>
+            ${hasSlots ? `<div style="margin-top:6px;padding:6px 8px;background:var(--blue-light);border-radius:6px;font-size:11px">
+              <p style="font-weight:500;color:var(--blue);margin-bottom:3px">Demo availability slots:</p>
+              ${slot1 !== '—' ? `<p style="color:var(--text-muted)">Slot 1: ${slot1}</p>` : ''}
+              ${slot2 !== '—' ? `<p style="color:var(--text-muted)">Slot 2: ${slot2}</p>` : ''}
+            </div>` : ''}
+            ${agentName ? `<p style="font-size:11px;color:var(--text-muted);margin-top:3px">Agent: ${agentName}</p>` : ''}
+          </div>
+          <div class="deal-meta" style="min-width:80px;text-align:right">
+            <span class="pill pill-new">${l.Lead_Status || 'New'}</span>
+          </div>
+        </div>`;
+      }).join('');
+}
+
+function renderFunnel(breakdown, total) {
+  const stageGroups = [
+    { label: 'Lead', color: '#10142b', match: s => !s.includes('qualified') && !s.includes('demo') && !s.includes('proposal') && !s.includes('pilot') && !s.includes('won') && !s.includes('lost') },
+    { label: 'Qualified', color: '#1a3a6b', match: s => s.includes('qualified') && !s.includes('demo') },
+    { label: 'Demo', color: '#dbb23b', match: s => s.includes('demo') },
+    { label: 'Proposal', color: '#b8911f', match: s => s.includes('proposal') },
+    { label: 'Pilot', color: '#0F6E56', match: s => s.includes('pilot') },
+    { label: 'Won', color: '#27500A', match: s => s.includes('won') },
+  ];
+
+  const counts = {};
+  stageGroups.forEach(g => {
+    counts[g.label] = Object.entries(breakdown).reduce((sum, [stage, count]) => {
+      return sum + (g.match(stage.toLowerCase()) ? count : 0);
+    }, 0);
+  });
+
+  // Add unconverted leads to the Lead bar
+  const unconvertedLeads = (window._leadsData?.leads || []).filter(l => !l.Converted).length;
+  counts['Lead'] = (counts['Lead'] || 0) + unconvertedLeads;
+
+  const totalAll = Object.values(counts).reduce((a, b) => a + b, 0);
+  const max = Math.max(...Object.values(counts), 1);
+  document.getElementById('funnel-month').textContent = `${totalAll} total`;
+
+  document.getElementById('funnel-chart').innerHTML = stageGroups.map(g => {
+    const count = counts[g.label] || 0;
+    const pct = Math.round((count / max) * 100);
+    return `<div class="funnel-row">
+      <span class="funnel-label">${g.label}</span>
+      <div class="funnel-bar-bg"><div class="funnel-bar" style="width:${Math.max(pct,2)}%;background:${g.color}">${count > 0 ? count : ''}</div></div>
+      <span class="funnel-count">${count}</span>
+    </div>`;
+  }).join('');
+}
+
+// ── PIPELINE ──────────────────────────────────────────────────────────────────
+let ALL_LEADS = [];
+
+async function loadPipeline() {
+  // Use cached data from dashboard if available
+  if (window._dealsData) {
+    ALL_DEALS = window._dealsData.deals || [];
+  } else {
+    const res = await fetch(`${API}/api/deals`, { headers: authHeader() });
+    const data = await res.json();
+    ALL_DEALS = data.deals || [];
+  }
+  if (window._leadsData) {
+    ALL_LEADS = window._leadsData.leads || [];
+  } else {
+    const res = await fetch(`${API}/api/leads`, { headers: authHeader() });
+    const data = await res.json();
+    ALL_LEADS = data.leads || [];
+  }
+  filterDeals('all', document.querySelector('#filter-tabs .filter-tab'));
+}
+
+function filterDeals(filter, btn) {
+  document.querySelectorAll('#filter-tabs .filter-tab').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+
+  let filteredDeals = [...ALL_DEALS];
+  let filteredLeads = [];
+
+  if (filter === 'all') {
+    // Show all deals + all unconverted leads
+    filteredLeads = ALL_LEADS.filter(l => !l.Converted);
+  } else if (filter === 'lead') {
+    // Show only unconverted leads
+    filteredDeals = [];
+    filteredLeads = ALL_LEADS.filter(l => !l.Converted);
+  } else if (filter === 'qualified') {
+    filteredDeals = filteredDeals.filter(d => { const s=(d.Stage||'').toLowerCase(); return s.includes('lead qualified')||s.includes('qualified lead')||(s.includes('qualified')&&!s.includes('demo')); });
+  } else if (filter === 'demo') {
+    filteredDeals = filteredDeals.filter(d => (d.Stage||'').toLowerCase().includes('demo'));
+  } else if (filter === 'proposal') {
+    filteredDeals = filteredDeals.filter(d => (d.Stage||'').toLowerCase().includes('proposal'));
+  } else if (filter === 'pilot') {
+    filteredDeals = filteredDeals.filter(d => (d.Stage||'').toLowerCase().includes('pilot'));
+  } else if (filter === 'won') {
+    filteredDeals = filteredDeals.filter(d => { const s=(d.Stage||'').toLowerCase(); return s.includes('won')||s.includes('closed won'); });
+  } else if (filter === 'action') {
+    filteredDeals = filteredDeals.filter(d => isSOKKARAction(d.Next_Action));
+    filteredLeads = ALL_LEADS.filter(l => !l.Converted && isSOKKARAction(l.Next_Action_Notes));
+  }
+
+  const totalCount = filteredDeals.length + filteredLeads.length;
+  document.getElementById('pipeline-count').textContent = `${totalCount} records`;
+
+  // Render leads rows
+  const leadRows = filteredLeads.map(l => {
+    const contactName = `${l.Last_Name || ''}`.trim() || '—';
+    const agentName = [l.First_Name_Sec||'', l.Last_Name_Sec||''].filter(Boolean).join(' ') || '—';
+    const lastUpdate = relativeTime(l.Last_Activity_Time || l.Modified_Time || l.Created_Time);
+    const machines = l.Number_of_Machines || '—';
+    return `<tr style="background:rgba(16,20,43,0.03)">
+      <td><p class="factory-name">${l.Company || '—'}</p><p class="factory-city">${l.City || ''}</p></td>
+      <td><p class="contact-name">${contactName}</p>${l.Title ? `<p class="contact-role">${l.Title}</p>` : ''}</td>
+      <td><span class="pill pill-new">Lead</span></td>
+      <td><p style="font-size:11px;color:var(--text-muted)">${l.Lead_Status || '—'}</p></td>
+      <td><p style="font-size:12px;color:var(--text-muted)">${agentName}</p></td>
+      <td><p style="font-size:12px;color:var(--text-muted);text-align:center">${machines}</p></td>
+      <td><p class="next-action-text">${l.Next_Action_Notes || l.Next_Action__c || '—'}</p></td>
+      <td><p class="relative-time">${lastUpdate}</p></td>
+    </tr>`;
+  }).join('');
+
+  // Render deal rows
+  const dealRows = filteredDeals
+    .sort((a, b) => new Date(b.Modified_Time||b.Created_Time) - new Date(a.Modified_Time||a.Created_Time))
+    .map(d => {
+      const action = isSOKKARAction(d.Next_Action);
+      const dealName = getStr(d.Deal_Name);
+      const contactName = getStr(d.Contact_Name);
+      const contactTitle = d.Title || '';
+      const agentName = [d.Agent_First_Name||'', d.Agent_Last_Name||''].filter(Boolean).join(' ') || '—';
+      const machines = d.No_of_Machines || '—';
+      const subStage = d.Deal_Status || '—';
+      const lastUpdate = relativeTime(d.Last_Activity_Time || d.Modified_Time || d.Created_Time);
+      return `<tr class="${action ? 'needs-action' : ''}">
+        <td><p class="factory-name">${dealName}</p><p class="factory-city">${d.City || ''}</p></td>
+        <td><p class="contact-name">${contactName}</p>${contactTitle ? `<p class="contact-role">${contactTitle}</p>` : ''}</td>
+        <td>${stagePill(d.Stage)}</td>
+        <td><p style="font-size:11px;color:var(--text-muted)">${subStage}</p></td>
+        <td><p style="font-size:12px;color:var(--text-muted)">${agentName}</p></td>
+        <td><p style="font-size:12px;color:var(--text-muted);text-align:center">${machines}</p></td>
+        <td><p class="next-action-text ${action ? 'sokkar' : ''}">${d.Next_Action || '—'}</p></td>
+        <td><p class="relative-time">${lastUpdate}</p></td>
+      </tr>`;
+    }).join('');
+
+  document.getElementById('pipeline-tbody').innerHTML = totalCount === 0
+    ? '<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--text-muted)">No records in this filter</td></tr>'
+    : leadRows + dealRows;
+}
+
+// ── FORM CONTROLS ─────────────────────────────────────────────────────────────
+function buildFormControls() {
+  buildRadio('r-dm', [
+    { val: 'Yes — full authority', label: 'نعم — يملك الصلاحية / Yes — full authority' },
+    { val: 'Partially — needs approval', label: 'جزئيًا / Partially' },
+    { val: 'No — someone else decides', label: 'لا / No' },
+  ]);
+  buildRadio('r-interest', [
+    { val: 'Very interested', label: 'مهتم جدًا / Very interested', cls: 'hot' },
+    { val: 'Interested', label: 'مهتم / Interested', cls: 'warm' },
+    { val: 'Neutral', label: 'محايد / Neutral', cls: 'cold' },
+    { val: 'Not interested', label: 'غير مهتم / Not interested' },
+  ]);
+  buildRadio('r-infra', [
+    { val: 'Fully ready', label: 'جاهز تمامًا / Fully ready' },
+    { val: 'Partially ready', label: 'جزئيًا / Partially ready' },
+    { val: 'Not ready', label: 'غير جاهز / Not ready' },
+  ]);
+  buildCheck('c-materials', [
+    { val: 'Brochure', label: 'بروشور / Brochure' },
+    { val: 'Product video', label: 'فيديو المنتج / Video' },
+    { val: 'Nothing shared', label: 'لم تتم المشاركة / Nothing' },
+  ]);
+  buildCheck('c-challenges', [
+    { val: 'Individual output tracking', label: 'تتبع الإنتاج الفردي' },
+    { val: 'Machine downtime', label: 'وقت توقف الآلات' },
+    { val: 'Product quality', label: 'جودة المنتج' },
+    { val: 'Delivery delays', label: 'تأخيرات التسليم' },
+    { val: 'Labour efficiency', label: 'كفاءة العمالة' },
+    { val: 'Lack of data', label: 'نقص البيانات' },
+    { val: 'Raw material management', label: 'إدارة المواد الخام' },
+    { val: 'Other', label: 'أخرى / Other' },
+  ]);
+}
+
+function buildRadio(containerId, opts) {
+  radioState[containerId] = null;
+  document.getElementById(containerId).innerHTML = opts.map(o =>
+    `<div class="radio-opt ${o.cls||''}" onclick="selectRadio('${containerId}','${o.val}',this)">${o.label}</div>`
+  ).join('');
+}
+
+function buildCheck(containerId, opts) {
+  checkState[containerId] = [];
+  document.getElementById(containerId).innerHTML = opts.map(o =>
+    `<div class="check-opt" onclick="toggleCheck('${containerId}','${o.val}',this)">${o.label}</div>`
+  ).join('');
+}
+
+function selectRadio(group, val, el) {
+  document.querySelectorAll(`#${group} .radio-opt`).forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+  radioState[group] = val;
+  updateProgress();
+}
+
+function toggleCheck(group, val, el) {
+  el.classList.toggle('selected');
+  const arr = checkState[group] || [];
+  const idx = arr.indexOf(val);
+  if (idx > -1) arr.splice(idx, 1); else arr.push(val);
+  checkState[group] = arr;
+}
+
+// ── FORM PROGRESS ─────────────────────────────────────────────────────────────
+const REQ_FIELDS = ['f-rep-name','f-rep-phone','f-visit-date','f-factory','f-city','f-contact','f-role','f-phone','f-tracking','f-next-action'];
+const REQ_RADIO = ['r-dm','r-interest','r-infra'];
+const REQ_CHECK = ['c-challenges'];
+
+function updateProgress() {
+  let filled = 0;
+  const total = REQ_FIELDS.length + REQ_RADIO.length + REQ_CHECK.length;
+  REQ_FIELDS.forEach(id => { const el = document.getElementById(id); if (el?.value?.trim()) filled++; });
+  REQ_RADIO.forEach(g => { if (radioState[g]) filled++; });
+  REQ_CHECK.forEach(g => { if (checkState[g]?.length > 0) filled++; });
+  document.getElementById('progress-fill').style.width = Math.round(filled / total * 100) + '%';
+}
+
+// ── SUBMIT LEAD ───────────────────────────────────────────────────────────────
+async function submitLead() {
+  let valid = true;
+  REQ_FIELDS.forEach(id => {
+    const el = document.getElementById(id);
+    if (!el?.value?.trim()) { el?.classList.add('error'); valid = false; }
+    else el?.classList.remove('error');
+  });
+  if (!radioState['r-dm'] || !radioState['r-interest'] || !radioState['r-infra']) valid = false;
+  if (!checkState['c-challenges']?.length) valid = false;
+
+  if (!valid) {
+    alert('Please fill in all required fields. / يرجى ملء جميع الحقول المطلوبة.');
+    return;
+  }
+
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = true;
+  btn.textContent = 'Submitting... / جارٍ الإرسال...';
+
+  try {
+    const payload = {
+      repName: document.getElementById('f-rep-name').value,
+      repPhone: document.getElementById('f-rep-phone').value,
+      visitDate: document.getElementById('f-visit-date').value,
+      factoryName: document.getElementById('f-factory').value,
+      city: document.getElementById('f-city').value,
+      factoryLocation: document.getElementById('f-location').value,
+      contactName: document.getElementById('f-contact').value,
+      role: document.getElementById('f-role').value,
+      phone: document.getElementById('f-phone').value,
+      email: document.getElementById('f-email').value,
+      decisionMaker: radioState['r-dm'],
+      interestLevel: radioState['r-interest'],
+      materialsShared: checkState['c-materials'] || [],
+      productionLines: document.getElementById('f-lines').value,
+      workstations: document.getElementById('f-workstations').value,
+      mainProducts: document.getElementById('f-products').value,
+      challenges: checkState['c-challenges'] || [],
+      currentTracking: document.getElementById('f-tracking').value,
+      infrastructure: radioState['r-infra'],
+      nextAction: document.getElementById('f-next-action').value,
+      availability: document.getElementById('f-availability').value,
+      concerns: document.getElementById('f-concerns').value,
+    };
+
+    const res = await fetch(`${API}/api/submit-lead`, {
+      method: 'POST',
+      headers: authHeader(),
+      body: JSON.stringify(payload)
+    });
+
+    const result = await res.json();
+    if (!res.ok) throw new Error(result.error);
+
+    document.getElementById('submit-form-wrap').style.display = 'none';
+    document.getElementById('submit-success').style.display = 'block';
+    // Reload data after 3 seconds to pick up the new lead
+    setTimeout(() => {
+      loadDashboard();
+    }, 3000);
+
+  } catch (e) {
+    alert('Submission failed: ' + e.message);
+    btn.disabled = false;
+    btn.textContent = 'Submit lead / إرسال ←';
+  }
+}
+
+function resetForm() {
+  document.getElementById('submit-form-wrap').style.display = 'block';
+  document.getElementById('submit-success').style.display = 'none';
+  document.getElementById('submit-btn').disabled = false;
+  document.getElementById('submit-btn').textContent = 'Submit lead / إرسال ←';
+  document.querySelectorAll('.form-input,.form-select,.form-textarea').forEach(el => { if (el.type !== 'button') el.value = ''; });
+  document.getElementById('f-visit-date').value = new Date().toISOString().split('T')[0];
+  document.querySelectorAll('.radio-opt,.check-opt').forEach(el => el.classList.remove('selected'));
+  Object.keys(radioState).forEach(k => radioState[k] = null);
+  Object.keys(checkState).forEach(k => checkState[k] = []);
+  updateProgress();
+}
+</script>
+</body>
+</html>
